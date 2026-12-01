@@ -387,7 +387,7 @@ button{cursor:pointer}
           <button type="button" role="tab" class="tab" data-type="pilot" aria-selected="false">Pilot</button>
         </div>
         <div class="notice" id="formNotice" role="status" aria-live="polite"></div>
-        <form id="leadForm">
+        <form id="leadForm" action="https://formspree.io/f/xjywnwjb" method="POST">
           <input type="hidden" name="requestType" id="requestType" value="pricing">
           <div class="field-grid">
             <div class="field">
@@ -396,7 +396,7 @@ button{cursor:pointer}
             </div>
             <div class="field">
               <label for="workEmail">Work email *</label>
-              <input required autocomplete="email" maxlength="180" name="workEmail" id="workEmail" type="email" placeholder="you@company.com">
+              <input required autocomplete="email" maxlength="180" name="email" id="workEmail" type="email" placeholder="you@company.com">
             </div>
             <div class="field">
               <label for="company">Company / organization *</label>
@@ -450,9 +450,9 @@ button{cursor:pointer}
             </select>
           </div>
           <div class="form-bottom">
-            <button type="submit" id="submitButton" class="btn btn-primary">Open pricing email →</button>
+            <button type="submit" id="submitButton" class="btn btn-primary">Submit pricing request</button>
             <button type="button" id="copyInquiry" class="btn btn-secondary" hidden>Copy inquiry text</button>
-            <p class="fineprint">Your email app will open with your completed inquiry. Review it and press Send to submit your request. If your email app does not open, use the copy option.</p>
+            <p class="fineprint">Your inquiry will be submitted directly to Fieldnote. We will contact you using the details provided.</p>
           </div>
         </form>
       </div>
@@ -481,7 +481,7 @@ button{cursor:pointer}
         </details>
         <details class="faq-item">
           <summary>Are submissions automatically stored by this website?</summary>
-          <p>No. Your inquiry opens as a draft in your email app. Review and send the email to complete your request.</p>
+          <p>Inquiries are processed through Formspree and forwarded to Fieldnote for follow-up. Please do not include confidential evidence or sensitive personal information.</p>
         </details>
       </div>
     </div>
@@ -520,11 +520,11 @@ button{cursor:pointer}
 'use strict';
 // Set contactEmail to your monitored business address, or endpoint to a secure lead intake API.
 // Do not store private keys in this public file.
-const CONFIG = { contactEmail:'evrios0795@gmail.com', endpoint:'' };
+const CONFIG = { contactEmail:'evrios0795@gmail.com', endpoint:'https://formspree.io/f/xjywnwjb' };
 const labels = {
-  pricing:{ title:'Request pricing', button:'Open pricing email →', intro:'Tell us about your organization to discuss a tailored quote.', details:'What do you need pricing for?' },
-  demo:{ title:'Request a live demo', button:'Open demo email →', intro:'Tell us who will attend and which workflows you want to see.', details:'What would you like us to demonstrate?' },
-  pilot:{ title:'Request a pilot', button:'Open pilot email →', intro:'Share the initial team size and evaluation goals you have in mind.', details:'What would a successful pilot look like?' }
+  pricing:{ title:'Request pricing', button:'Submit pricing request', intro:'Tell us about your organization to discuss a tailored quote.', details:'What do you need pricing for?' },
+  demo:{ title:'Request a live demo', button:'Submit demo request', intro:'Tell us who will attend and which workflows you want to see.', details:'What would you like us to demonstrate?' },
+  pilot:{ title:'Request a pilot', button:'Submit pilot request', intro:'Share the initial team size and evaluation goals you have in mind.', details:'What would a successful pilot look like?' }
 };
 const tabs=[...document.querySelectorAll('[role="tab"]')];
 const form=document.getElementById('leadForm');
@@ -547,7 +547,9 @@ function selectType(type){
   document.getElementById('detailsLabel').textContent = labels[type].details;
   submit.textContent = labels[type].button;
   document.getElementById('demoTimeField').hidden = type !== 'demo';
+  document.getElementById('preferredTime').disabled = type !== 'demo';
   document.getElementById('pilotScopeField').hidden = type !== 'pilot';
+  document.getElementById('pilotScope').disabled = type !== 'pilot';
   notice.className='notice';
   notice.textContent='';
   copyInquiry.hidden=true;
@@ -583,7 +585,7 @@ function buildDraft(data){
     '',
     'Contact',
     `Name: ${data.fullName}`,
-    `Work email: ${data.workEmail}`,
+    `Work email: ${data.email}`,
     `Organization: ${data.company}`,
     `Phone: ${data.phone || 'Not provided'}`,
     `Team size: ${data.teamSize || 'Not provided'}`,
@@ -603,7 +605,7 @@ function buildDraft(data){
 
 form.addEventListener('submit', async (e)=>{
   e.preventDefault();
-  if(!form.reportValidity()) return;
+  if(submit.disabled || !form.reportValidity()) return;
   const data = Object.fromEntries(new FormData(form).entries());
   const draft = buildDraft(data);
   lastDraft=draft;
@@ -614,16 +616,17 @@ form.addEventListener('submit', async (e)=>{
       submit.textContent = 'Sending…';
       const res = await fetch(CONFIG.endpoint, {
         method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body: JSON.stringify(data)
+        headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body: JSON.stringify({...data, subject: draft.subject, message: draft.body})
       });
       if(!res.ok) throw new Error(`Request returned HTTP ${res.status}`);
       form.reset();
       selectType('pricing');
-      showMessage('Your inquiry was accepted by the configured form service. Thank you!','success');
+      showMessage('Thank you! Your inquiry was successfully submitted. Fieldnote will contact you soon.','success');
     }catch(err){
       console.error('Fieldnote inquiry submission failed:', err);
-      showMessage('Your inquiry was not confirmed. Please try again or contact the site owner directly.','error');
+      copyInquiry.hidden=false;
+      showMessage('Your inquiry was not confirmed. Please try again or use Copy inquiry text to contact us by email.','error');
     }finally{
       submit.disabled = false;
       submit.textContent = labels[document.getElementById('requestType').value].button;
@@ -653,6 +656,7 @@ copyInquiry.addEventListener('click', async ()=>{
   }
 });
 
+selectType('pricing');
 selectType('pricing');
 document.getElementById('year').textContent = new Date().getFullYear();
 mobileToggle.addEventListener('click',()=>{
