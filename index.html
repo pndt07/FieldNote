@@ -85,7 +85,7 @@ button{cursor:pointer}
 .app-showcase{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .showcase-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:start}
 .showcase-main{background:linear-gradient(180deg,#f9fbfc,#eef3f6);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:var(--shadow)}
-.showcase-main img{border-radius:18px;border:1px solid #d9e2e9}
+.showcase-main img{width:100%;height:auto;border-radius:18px;border:1px solid #d9e2e9}
 .showcase-side{display:grid;gap:18px}
 .side-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--shadow)}
 .side-card img{border-radius:18px;border:1px solid #dbe4ea;margin-bottom:14px}
@@ -235,7 +235,7 @@ button{cursor:pointer}
       </div>
       <div class="hero-visual">
         <div class="desktop-shot">
-          <img src="assets/fieldnote-desktop.png" alt="Fieldnote evidence catalog interface">
+          <img src="./fieldnote-desktop.png" alt="Fieldnote evidence catalog interface">
         </div>
         <div class="hero-visual-caption"><span class="dot"></span> Actual Fieldnote interface • Evidence catalog</div>
       </div>
@@ -279,21 +279,21 @@ button{cursor:pointer}
     <div class="container">
       <div class="section-heading">
         <div class="eyebrow">Real product screens</div>
-        <h2>Show clients the actual Fieldnote experience.</h2>
-        <p>These screenshots come from the actual Fieldnote evidence catalog. Additional mobile and administrative screens can be added after their final production versions are captured.</p>
+        <h2>Explore the actual Fieldnote experience.</h2>
+        <p>Explore the Fieldnote evidence catalog, navigation, and administrative controls.</p>
       </div>
       <div class="showcase-grid">
         <div class="showcase-main">
-          <img src="assets/fieldnote-desktop.png" alt="Fieldnote desktop evidence catalog showing the evidence catalog dashboard, upload button, and restricted access interface.">
+          <img src="./fieldnote-desktop.png" alt="Fieldnote desktop evidence catalog showing the evidence catalog dashboard, upload button, and restricted access interface.">
         </div>
         <div class="showcase-side">
           <div class="side-card">
-            <div class="screen-crop screen-crop-sidebar" role="img" aria-label="Detail from the real Fieldnote screen showing navigation for evidence catalog, officer reports, and media upload"><img src="assets/fieldnote-desktop.png" alt=""></div>
+            <div class="screen-crop screen-crop-sidebar" role="img" aria-label="Detail from the real Fieldnote screen showing navigation for evidence catalog, officer reports, and media upload"><img src="./fieldnote-desktop.png" alt=""></div>
             <h3>One organized workspace</h3>
             <p>The actual Fieldnote navigation separates the evidence catalog, officer reports, and media upload functions for fast access.</p>
           </div>
           <div class="side-card">
-            <div class="screen-crop screen-crop-header" role="img" aria-label="Detail from the real Fieldnote evidence catalog showing upload and administrator controls"><img src="assets/fieldnote-desktop.png" alt=""></div>
+            <div class="screen-crop screen-crop-header" role="img" aria-label="Detail from the real Fieldnote evidence catalog showing upload and administrator controls"><img src="./fieldnote-desktop.png" alt=""></div>
             <h3>Review and manage evidence</h3>
             <p>The catalog brings search, upload, date filters, and administrator actions into a consistent interface.</p>
           </div>
@@ -451,7 +451,8 @@ button{cursor:pointer}
           </div>
           <div class="form-bottom">
             <button type="submit" id="submitButton" class="btn btn-primary">Open pricing email →</button>
-            <p class="fineprint">To receive inquiries, the site owner must configure a business email address or secure form endpoint. With email mode, you review and send the draft from your email app; the website does not send it automatically.</p>
+            <button type="button" id="copyInquiry" class="btn btn-secondary" hidden>Copy inquiry text</button>
+            <p class="fineprint">Your email app will open with your completed inquiry. Review it and press Send to submit your request. If your email app does not open, use the copy option.</p>
           </div>
         </form>
       </div>
@@ -463,7 +464,7 @@ button{cursor:pointer}
       <div class="section-heading">
         <div class="eyebrow">FAQ</div>
         <h2>Common client questions.</h2>
-        <p>Use this section to answer the practical questions prospective clients are likely to ask during early conversations.</p>
+        <p>Find answers to common questions about Fieldnote and its implementation.</p>
       </div>
       <div class="faq-grid">
         <details class="faq-item">
@@ -480,7 +481,7 @@ button{cursor:pointer}
         </details>
         <details class="faq-item">
           <summary>Are submissions automatically stored by this website?</summary>
-          <p>Not by default. The page is prepared for either mailto-based lead capture or connection to a secure form endpoint. This avoids implying back-end handling that has not been configured yet.</p>
+          <p>No. Your inquiry opens as a draft in your email app. Review and send the email to complete your request.</p>
         </details>
       </div>
     </div>
@@ -652,6 +653,7 @@ copyInquiry.addEventListener('click', async ()=>{
   }
 });
 
+selectType('pricing');
 document.getElementById('year').textContent = new Date().getFullYear();
 mobileToggle.addEventListener('click',()=>{
   const open = nav.classList.toggle('open');
